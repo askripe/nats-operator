@@ -24,7 +24,7 @@ import (
 )
 
 // DefaultVersion is the NATS server version a CR gets when spec.version is not set.
-const DefaultVersion = "2.15.3"
+const DefaultVersion = "2.15.4"
 
 // StorageType is where JetStream keeps stream data on the servers.
 // +kubebuilder:validation:Enum=file;memory
@@ -74,7 +74,7 @@ type NatsServerClusterSpec struct {
 
 	// version is the NATS server version, a patch release of one of the two supported minor versions.
 	// +kubebuilder:validation:Pattern=`^2\.(14|15)\.(0|[1-9][0-9]*)$`
-	// +kubebuilder:default="2.15.3"
+	// +kubebuilder:default="2.15.4"
 	// +optional
 	Version string `json:"version,omitempty"`
 

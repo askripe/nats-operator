@@ -403,7 +403,7 @@ func TestLifecycle018PodManagement(t *testing.T) {
 
 func TestImage(t *testing.T) {
 	c := cr("events", 3)
-	if Image(c, DefaultOptions()) != "nats:2.15.3-alpine" {
+	if Image(c, DefaultOptions()) != "nats:2.15.4-alpine" {
 		t.Fatal("default image")
 	}
 	c.Spec.Image = "registry.example.com/nats:custom"

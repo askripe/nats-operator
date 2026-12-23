@@ -17,7 +17,7 @@ helm install nats-operator charts/nats-operator -n nats-operator-system --create
 | `replicaCount` | `1` | Operator replicas. Only the holder of the leader-election Lease writes (RECONCILIATION-010). |
 | `maxConcurrentReconciles` | `4` | How many clusters are reconciled at the same time. A cluster whose servers do not answer can take about 15 seconds; with fewer of them than this value the others are not delayed (READINESS-013). |
 | `natsDefaults.probes` | see below | Probes of the NATS container in every managed cluster (READINESS-010). |
-| `natsDefaults.imageRepository` | `nats` | Repository of the NATS server image. The tag is `<spec.version>-alpine`, for example `nats:2.15.3-alpine`: a mirror needs the images with this tag. |
+| `natsDefaults.imageRepository` | `nats` | Repository of the NATS server image. The tag is `<spec.version>-alpine`, for example `nats:2.15.4-alpine`: a mirror needs the images with this tag. |
 | `natsDefaults.reloaderImage` | `natsio/nats-server-config-reloader:0.25.0` | Config reloader sidecar. |
 | `natsDefaults.resources` | `{}` | Resources of the NATS container, overridden value by value by `spec.resources` of a `NatsServerCluster` (LIFECYCLE-019). |
 | `natsDefaults.reloaderResources` | request and limit of `50m` CPU and `32Mi` memory | Resources of the reloader container of every server pod. |

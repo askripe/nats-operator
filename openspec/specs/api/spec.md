@@ -53,7 +53,7 @@ A CR with only `metadata.name` and an empty `spec` SHALL be accepted. The API se
 | Field | Default |
 |---|---|
 | `spec.replicas` | `1` |
-| `spec.version` | the NATS version the operator release declares as default (`2.15.3` for the pinned sources) |
+| `spec.version` | the NATS version the operator release declares as default (`2.15.4`) |
 | `spec.jetstream.enabled` | `false`, fixed at creation ([API-007](#requirement-api-007-api-007__immutable-storage-fields)) |
 | `spec.jetstream.storage` | `file` |
 | `spec.jetstream.fileStore.size` | `10Gi` when file storage is enabled |

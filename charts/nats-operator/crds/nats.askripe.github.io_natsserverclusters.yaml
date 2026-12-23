@@ -1823,7 +1823,7 @@ spec:
                 type: array
                 x-kubernetes-list-type: atomic
               version:
-                default: 2.15.3
+                default: 2.15.4
                 description: version is the NATS server version, a patch release of
                   one of the two supported minor versions.
                 pattern: ^2\.(14|15)\.(0|[1-9][0-9]*)$
