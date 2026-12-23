@@ -1,0 +1,99 @@
+{{- $p := .Values.natsDefaults.probes }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "nats-operator.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "nats-operator.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "nats-operator.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/default-container: manager
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "nats-operator.selectorLabels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "nats-operator.fullname" . }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: manager
+          image: {{ include "nats-operator.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["/manager"]
+          args:
+            - --leader-elect
+            - --health-probe-bind-address=:8081
+            {{- if .Values.metrics.enabled }}
+            - --metrics-bind-address=:{{ .Values.metrics.port }}
+            - --metrics-secure=false
+            {{- else }}
+            - --metrics-bind-address=0
+            {{- end }}
+            - {{ printf "--watch-namespaces=%s" (include "nats-operator.watchNamespaces" .) | quote }}
+            - {{ printf "--nats-image-repository=%s" .Values.natsDefaults.imageRepository | quote }}
+            - {{ printf "--reloader-image=%s" .Values.natsDefaults.reloaderImage | quote }}
+            - {{ printf "--nats-resources=%s" (.Values.natsDefaults.resources | default dict | toJson) | quote }}
+            - {{ printf "--reloader-resources=%s" (.Values.natsDefaults.reloaderResources | default dict | toJson) | quote }}
+            - --max-concurrent-reconciles={{ .Values.maxConcurrentReconciles | default 4 | int }}
+            {{- range $name := list "startup" "readiness" "liveness" }}
+            {{- $v := index $p $name }}
+            - {{ printf "--probe-%s-path=%s" $name $v.path | quote }}
+            - --probe-{{ $name }}-period-seconds={{ $v.periodSeconds }}
+            - --probe-{{ $name }}-failure-threshold={{ $v.failureThreshold }}
+            {{- end }}
+          ports:
+            - name: health
+              containerPort: 8081
+              protocol: TCP
+            {{- if .Values.metrics.enabled }}
+            - name: metrics
+              containerPort: {{ .Values.metrics.port }}
+              protocol: TCP
+            {{- end }}
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

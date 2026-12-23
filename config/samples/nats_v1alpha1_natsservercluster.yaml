@@ -1,0 +1,8 @@
+apiVersion: nats.askripe.github.io/v1alpha1
+kind: NatsServerCluster
+metadata:
+  labels:
+    app.kubernetes.io/name: nats-operator
+    app.kubernetes.io/managed-by: kustomize
+  name: natsservercluster-sample
+spec: {}

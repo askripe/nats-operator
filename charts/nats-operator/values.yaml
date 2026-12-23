@@ -1,0 +1,76 @@
+# Namespaces whose NatsServerCluster resources the operator reconciles (SECURITY-011).
+# Exactly ["*"]: every namespace, rights through a ClusterRole.
+# A list of names: only those namespaces, rights through a Role in each of them.
+# A list that mixes "*" with names, or an empty list, fails the installation.
+watchNamespaces: ["*"]
+
+image:
+  repository: ghcr.io/askripe/nats-operator
+  tag: ""
+  # When set, the image is pulled by digest and tag is ignored.
+  digest: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# More than one replica is safe: only the Lease holder writes (RECONCILIATION-010).
+replicaCount: 1
+
+# How many NatsServerClusters are reconciled at the same time (READINESS-013).
+maxConcurrentReconciles: 4
+
+# Settings the operator applies to every NATS cluster it manages. They are part of the pod template of
+# every managed cluster: changing any value under natsDefaults restarts every NATS pod of every managed
+# cluster on the next upgrade of this release (LIFECYCLE-015).
+natsDefaults:
+  # Probes of the NATS container (READINESS-010). Changing any of these values restarts
+  # every NATS pod of every managed cluster; read the README before changing them.
+  probes:
+    startup:
+      path: /healthz
+      periodSeconds: 10
+      failureThreshold: 90
+    readiness:
+      path: /healthz?js-server-only=true
+      periodSeconds: 10
+      failureThreshold: 3
+    liveness:
+      path: /healthz?js-server-only=true
+      periodSeconds: 30
+      failureThreshold: 3
+  # Repository of the NATS server image; the tag is <spec.version>-alpine.
+  imageRepository: nats
+  # Sidecar that signals the servers to load a changed configuration or certificate.
+  reloaderImage: natsio/nats-server-config-reloader:0.25.0
+  # Resources of the NATS container; spec.resources of a NatsServerCluster overrides them value by value.
+  resources: {}
+  # Resources of the reloader container. Equal requests and limits let the pod get the QoS class
+  # Guaranteed when the resources of the NATS container are equal too.
+  reloaderResources:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      cpu: 50m
+      memory: 32Mi
+
+# Prometheus metrics of the operator (LIFECYCLE-017), plain HTTP inside the cluster.
+metrics:
+  enabled: true
+  port: 8080
+  service:
+    enabled: true
+
+# Resources of the operator pod. The operator keeps every Secret, Pod, ConfigMap, Service and PVC of the
+# watched namespaces in memory: raise limits.memory for large clusters (SECURITY-008).
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 128Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+podAnnotations: {}
